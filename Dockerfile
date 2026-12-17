@@ -1,9 +1,18 @@
+FROM --platform=$BUILDPLATFORM node:22-alpine AS webui-builder
+WORKDIR /webui
+RUN corepack enable
+COPY webui/package.json webui/pnpm-lock.yaml* webui/.npmrc* ./
+RUN CI=true pnpm install --frozen-lockfile || CI=true pnpm install
+COPY webui/ ./
+RUN pnpm run build
+
 FROM --platform=$BUILDPLATFORM golang:alpine AS builder
 ARG TARGETOS
 ARG TARGETARCH
 
 WORKDIR /src
 COPY . /src
+COPY --from=webui-builder /webui/dist /src/webui/dist
 
 RUN apk add --update --no-cache --no-progress make git \
     && GOOS=$TARGETOS GOARCH=$TARGETARCH make server
@@ -21,6 +30,7 @@ ENV GIN_MODE=release
 ENV PORT=8080
 ENV TOKEN=""
 ENV DSN=""
+ENV FUSION_CONFIG=""
 ENV REQUEST_TIMEOUT=""
 ENV DB_MAX_IDLE_CONNS=0
 ENV DB_MAX_OPEN_CONNS=0

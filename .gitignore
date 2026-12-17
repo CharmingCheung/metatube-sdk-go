@@ -30,3 +30,6 @@ build/
 # Local AVBASE proxy certificate/key material and example deployment state
 /mitmproxy/
 /metatube/
+
+# WebUI dependencies
+webui/node_modules/

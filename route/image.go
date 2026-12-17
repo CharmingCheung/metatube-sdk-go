@@ -68,8 +68,13 @@ func getImage(app *engine.Engine, typ imageType) gin.HandlerFunc {
 
 		// TODO: how to handle providers that implement
 		//   both actor and movie provider interfaces?
-		var isActorProvider bool
+		var (
+			isActorProvider bool
+			isFusion        bool
+		)
 		switch {
+		case engine.IsFusionProviderName(uri.Provider) && app.IsFusionEnabled():
+			isFusion = true
 		case app.IsActorProvider(uri.Provider):
 			isActorProvider = true
 		case app.IsMovieProvider(uri.Provider):
@@ -87,7 +92,7 @@ func getImage(app *engine.Engine, typ imageType) gin.HandlerFunc {
 			var provider mt.Provider
 			if isActorProvider {
 				provider = app.MustGetActorProviderByName(uri.Provider)
-			} else {
+			} else if !isFusion {
 				provider = app.MustGetMovieProviderByName(uri.Provider)
 			}
 			// query.Ratio should apply only to the primary images.
@@ -95,6 +100,15 @@ func getImage(app *engine.Engine, typ imageType) gin.HandlerFunc {
 				query.Ratio = ratio
 			}
 			img, err = app.GetImageByURL(provider, query.URL, query.Ratio, query.Position, query.Auto)
+		} else if isFusion /* fusion movie with image fallback */ {
+			switch typ {
+			case primaryImageType:
+				img, err = app.GetFusionMoviePrimaryImage(uri.ID, query.Ratio, query.Position)
+			case thumbImageType:
+				img, err = app.GetFusionMovieThumbImage(uri.ID)
+			case backdropImageType:
+				img, err = app.GetFusionMovieBackdropImage(uri.ID)
+			}
 		} else if isActorProvider /* actor */ {
 			switch typ {
 			case primaryImageType:

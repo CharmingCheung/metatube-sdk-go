@@ -3,3 +3,4 @@ mitmproxy/
 metatube/
 db/
 build/
+webui/node_modules/

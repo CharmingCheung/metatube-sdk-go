@@ -25,6 +25,7 @@ var Config = &struct {
 
 	// engine config
 	RequestTimeout time.Duration
+	FusionConfig   string
 
 	// database config
 	DBMaxIdleConns int
@@ -49,6 +50,7 @@ func init() {
 	flag.StringVar(&Config.Token, "token", "", "Token to access server")
 	flag.StringVar(&Config.DSN, "dsn", "", "Database Service Name")
 	flag.DurationVar(&Config.RequestTimeout, "request-timeout", engine.DefaultRequestTimeout, "Timeout per request")
+	flag.StringVar(&Config.FusionConfig, "fusion-config", "", "Path to mounted fusion.yaml config file")
 	flag.IntVar(&Config.DBMaxIdleConns, "db-max-idle-conns", 0, "Database max idle connections")
 	flag.IntVar(&Config.DBMaxOpenConns, "db-max-open-conns", 0, "Database max open connections")
 	flag.BoolVar(&Config.DBAutoMigrate, "db-auto-migrate", false, "Database auto migration")
@@ -75,6 +77,11 @@ func Router(names ...string) *gin.Engine {
 	// timeout must >= 1 second
 	if Config.RequestTimeout >= time.Second {
 		opts = append(opts, engine.WithRequestTimeout(Config.RequestTimeout))
+	}
+
+	// fusion config file path (optional, mounted on disk)
+	if Config.FusionConfig != "" {
+		opts = append(opts, engine.WithFusionConfigPath(Config.FusionConfig))
 	}
 
 	// specify engine name

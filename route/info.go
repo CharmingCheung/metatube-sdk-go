@@ -52,7 +52,11 @@ func getInfo(app *engine.Engine, typ infoType) gin.HandlerFunc {
 		case actorInfoType:
 			info, err = app.GetActorInfoByProviderID(uri.AsProviderID(), query.Lazy)
 		case movieInfoType:
-			info, err = app.GetMovieInfoByProviderID(uri.AsProviderID(), query.Lazy)
+			if engine.IsFusionProviderName(uri.Provider) {
+				info, err = app.GetFusionMovieInfo(uri.ID, query.Lazy)
+			} else {
+				info, err = app.GetMovieInfoByProviderID(uri.AsProviderID(), query.Lazy)
+			}
 		default:
 			panic("invalid info/metadata type")
 		}

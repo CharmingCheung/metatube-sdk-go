@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/metatube-community/metatube-sdk-go/common/fetch"
+	"github.com/metatube-community/metatube-sdk-go/fusion"
 	mt "github.com/metatube-community/metatube-sdk-go/provider"
 )
 
@@ -13,7 +14,20 @@ func (e *Engine) init() *Engine {
 	e.initFetcher()
 	e.initActorProviders()
 	e.initMovieProviders()
+	e.initFusion()
 	return e
+}
+
+func (e *Engine) initFusion() {
+	store, err := fusion.NewStore(e.fusionConfigPath)
+	if err != nil {
+		e.logger.Fatalf("Init fusion config error: %v", err)
+	}
+	e.fusionStore = store
+	if store.Persisted() {
+		e.logger.Printf("Fusion config loaded from %s (enabled=%v, auto=%v, auto_learn=%v)",
+			store.Path(), store.Get().Enabled, store.Get().AutoUseFusion, store.Get().AutoLearn)
+	}
 }
 
 func (e *Engine) initLogger() {

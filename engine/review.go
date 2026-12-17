@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"strings"
 
 	"gorm.io/datatypes"
 	"gorm.io/gorm/clause"
@@ -73,11 +74,69 @@ func (e *Engine) getMovieReviewsByProviderID(provider mt.MovieProvider, id strin
 }
 
 func (e *Engine) GetMovieReviewsByProviderID(pid providerid.ProviderID, lazy bool) (*model.MovieReviewInfo, error) {
+	if IsFusionProviderName(pid.Provider) {
+		return e.getFusionMovieReviews(pid.ID, lazy)
+	}
 	provider, err := e.GetMovieProviderByName(pid.Provider)
 	if err != nil {
 		return nil, err
 	}
 	return e.getMovieReviewsByProviderID(provider, pid.ID, lazy)
+}
+
+func (e *Engine) getFusionMovieReviews(id string, lazy bool) (*model.MovieReviewInfo, error) {
+	if !e.IsFusionEnabled() {
+		return nil, mt.ErrProviderNotFound
+	}
+	rec, err := e.getFusionRecordFromDB(id)
+	if err != nil || len(rec.SourceIDs.Data()) == 0 {
+		if _, gErr := e.GetFusionMovieInfo(id, true); gErr != nil {
+			return nil, gErr
+		}
+		if rec, err = e.getFusionRecordFromDB(id); err != nil {
+			return nil, err
+		}
+	}
+
+	sourceIDs := rec.SourceIDs.Data()
+	cfg := e.fusionStore.Get()
+	// Prefer official providers first for reviews (e.g. FANZA / MGS).
+	order := append([]string{}, cfg.Groups.Official...)
+	for k := range sourceIDs {
+		order = append(order, k)
+	}
+	tried := make(map[string]struct{})
+	for _, name := range order {
+		srcID, ok := sourceIDs[name]
+		if !ok {
+			// Case-insensitive match
+			for k, v := range sourceIDs {
+				if k != "" && v != "" && strings.EqualFold(k, name) {
+					srcID = v
+					ok = true
+					break
+				}
+			}
+		}
+		if !ok || srcID == "" {
+			continue
+		}
+		if _, done := tried[name]; done {
+			continue
+		}
+		tried[name] = struct{}{}
+		provider, pErr := e.GetMovieProviderByName(name)
+		if pErr != nil {
+			continue
+		}
+		if _, isReviewer := provider.(mt.MovieReviewer); !isReviewer {
+			continue
+		}
+		if reviews, rErr := e.getMovieReviewsByProviderID(provider, srcID, lazy); rErr == nil {
+			return reviews, nil
+		}
+	}
+	return nil, mt.ErrInfoNotFound
 }
 
 func (e *Engine) getMovieReviewsByProviderURL(provider mt.MovieProvider, rawURL string, lazy bool) (*model.MovieReviewInfo, error) {

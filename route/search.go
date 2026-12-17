@@ -56,10 +56,16 @@ func getSearch(app *engine.Engine, typ searchType) gin.HandlerFunc {
 				results, err = app.SearchActor(query.Q, query.Provider, query.Fallback)
 			}
 		case movieSearchType:
-			if isValidURL {
+			if engine.IsFusionProviderName(query.Provider) {
+				results, err = app.SearchMovieFusion(query.Q, query.Fallback)
+			} else if isValidURL {
 				results, err = app.GetMovieInfoByURL(query.Q, true /* always lazy */)
 			} else if searchAll {
-				results, err = app.SearchMovieAll(query.Q, query.Fallback)
+				if app.IsAutoFusionEnabled() {
+					results, err = app.SearchMovieFusion(query.Q, query.Fallback)
+				} else {
+					results, err = app.SearchMovieAll(query.Q, query.Fallback)
+				}
 			} else {
 				results, err = app.SearchMovie(query.Q, query.Provider, query.Fallback)
 			}

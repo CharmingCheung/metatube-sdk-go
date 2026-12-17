@@ -34,7 +34,7 @@ func getReview(app *engine.Engine) gin.HandlerFunc {
 			return
 		}
 
-		if !app.IsMovieProvider(uri.Provider) {
+		if !app.IsMovieProviderOrFusion(uri.Provider) {
 			abortWithError(c, errors.New(http.StatusBadRequest,
 				"only movie provider is supported"))
 			return

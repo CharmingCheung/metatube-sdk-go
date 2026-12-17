@@ -1,0 +1,18 @@
+services:
+  metatube:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      # Optional: set TOKEN to protect both API and Fusion WebUI (/ui/)
+      TOKEN: ""
+      DSN: /config/metatube.db
+      FUSION_CONFIG: /config/fusion.yaml
+      DB_AUTO_MIGRATE: "true"
+      # Optional: tune AVBASE pacing / cooldown as needed
+      MT_MOVIE_PROVIDER_AVBASE__REQUEST_INTERVAL: 5s
+      MT_MOVIE_PROVIDER_AVBASE__BLOCKED_COOLDOWN: 10m
+    volumes:
+      - ./metatube:/config
+    restart: unless-stopped

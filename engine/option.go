@@ -31,3 +31,9 @@ func WithMovieProviderConfig(name string, config mt.Config) Option {
 		e.movieProviderConfigs.Set(name, config)
 	}
 }
+
+func WithFusionConfigPath(path string) Option {
+	return func(e *Engine) {
+		e.fusionConfigPath = path
+	}
+}

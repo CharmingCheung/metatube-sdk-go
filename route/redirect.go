@@ -24,6 +24,8 @@ func redirect(app *engine.Engine) gin.HandlerFunc {
 
 			var info any
 			switch {
+			case engine.IsFusionProviderName(pid.Provider) && app.IsFusionEnabled():
+				info, err = app.GetFusionMovieInfo(pid.ID, true)
 			case app.IsActorProvider(pid.Provider):
 				info, err = app.GetActorInfoByProviderID(pid, true)
 			case app.IsMovieProvider(pid.Provider):
