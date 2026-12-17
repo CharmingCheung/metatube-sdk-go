@@ -3,6 +3,7 @@ package database
 import (
 	"log"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -69,6 +70,9 @@ func Open(cfg *Config) (*gorm.DB, error) {
 			PreferSimpleProtocol: !cfg.PreparedStmt,
 		})
 	} else {
+		if err := ensureSQLiteDir(cfg.DSN); err != nil {
+			return nil, err
+		}
 		dialector = sqlite.Open(cfg.DSN)
 	}
 
@@ -94,4 +98,23 @@ func Open(cfg *Config) (*gorm.DB, error) {
 		sqlDB.SetMaxOpenConns(cfg.MaxOpenConns)
 	}
 	return db, nil
+}
+
+func ensureSQLiteDir(dsn string) error {
+	clean := strings.TrimSpace(dsn)
+	if clean == "" || clean == ":memory:" || strings.HasPrefix(clean, "file::memory:") {
+		return nil
+	}
+	clean = strings.TrimPrefix(clean, "file:")
+	if idx := strings.IndexByte(clean, '?'); idx >= 0 {
+		clean = clean[:idx]
+	}
+	if clean == "" || clean == ":memory:" {
+		return nil
+	}
+	dir := filepath.Dir(clean)
+	if dir == "" || dir == "." {
+		return nil
+	}
+	return os.MkdirAll(dir, 0o755)
 }
