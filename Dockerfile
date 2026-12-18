@@ -1,8 +1,8 @@
 FROM --platform=$BUILDPLATFORM node:22-alpine AS webui-builder
 WORKDIR /webui
-RUN corepack enable
-COPY webui/package.json webui/pnpm-lock.yaml* webui/.npmrc* ./
-RUN CI=true pnpm install --frozen-lockfile || CI=true pnpm install
+RUN corepack enable && corepack prepare pnpm@10.34.7 --activate
+COPY webui/package.json webui/pnpm-lock.yaml webui/.npmrc ./
+RUN CI=true pnpm install --frozen-lockfile
 COPY webui/ ./
 RUN pnpm run build
 
