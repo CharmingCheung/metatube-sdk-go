@@ -1,6 +1,8 @@
 .env
-mitmproxy/
-metatube/
-db/
+.github/
 build/
+db/
+deploy/
+metatube/
+mitmproxy/
 webui/node_modules/

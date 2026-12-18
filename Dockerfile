@@ -7,28 +7,32 @@ COPY webui/ ./
 RUN pnpm run build
 
 FROM --platform=$BUILDPLATFORM golang:alpine AS builder
-ARG TARGETOS
-ARG TARGETARCH
+
+RUN apk add --no-cache --no-progress make git
 
 WORKDIR /src
+
 COPY . /src
 COPY --from=webui-builder /webui/dist /src/webui/dist
 
-RUN apk add --update --no-cache --no-progress make git \
-    && GOOS=$TARGETOS GOARCH=$TARGETARCH make server
+ARG TARGETOS TARGETARCH
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    GOOS=$TARGETOS GOARCH=$TARGETARCH make server
 
 FROM alpine:latest
 LABEL org.opencontainers.image.licenses=Apache-2.0
 ARG SOURCE_URL=https://github.com/metatube-community/metatube-sdk-go
 LABEL org.opencontainers.image.source=$SOURCE_URL
 
-COPY --from=builder /src/build/metatube-server .
+RUN apk add --no-cache --no-progress ca-certificates tzdata
 
-RUN apk add --update --no-cache --no-progress ca-certificates tzdata
+COPY --from=builder /src/build/metatube-server /metatube-server
 
 ENV GIN_MODE=release
 ENV PORT=8080
-ENV TOKEN=""
+# Pass TOKEN at runtime.
+# ENV TOKEN=""
 ENV DSN=""
 ENV FUSION_CONFIG=""
 ENV REQUEST_TIMEOUT=""
