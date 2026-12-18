@@ -110,7 +110,7 @@ func DefaultConfig() *Config {
 			},
 			Community: []string{
 				"AVBASE", "JAVBus", "JAV321", "JAVFree",
-				"AVEntertainments", "FC2PPVDB", "FC2Hub",
+				"AVEntertainments", "FC2PPVDB", "FC2Hub", "FC2DB",
 			},
 			Disabled: []string{},
 		},
@@ -121,7 +121,7 @@ func DefaultConfig() *Config {
 				"Heyzo", "MyWife", "FC2",
 			},
 			Community: []string{
-				"AVBASE", "JAVBus", "JAV321", "FC2PPVDB", "FC2Hub",
+				"AVBASE", "JAVBus", "JAV321", "FC2PPVDB", "FC2Hub", "FC2DB",
 			},
 		},
 		ImageFallback: ImageFallbackConfig{
@@ -183,7 +183,7 @@ func DefaultConfig() *Config {
 				Origin:    OriginPreset,
 				Locked:    false,
 				Official:  []string{"FC2"},
-				Community: []string{"FC2PPVDB", "FC2Hub", "AVBASE"},
+				Community: []string{"FC2PPVDB", "FC2Hub", "FC2DB", "AVBASE"},
 				Note:      "FC2 PPV 系列",
 				UpdatedAt: now,
 			},
