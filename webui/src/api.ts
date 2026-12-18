@@ -1,9 +1,12 @@
 import type {
+  ActorInfo,
+  ActorSearchResult,
   ConfigPayload,
   DebugRequest,
   FusionConfig,
   FusionTrace,
   ProgressEvent,
+  ProvidersPayload,
   RoutingRule,
 } from "./types";
 
@@ -212,4 +215,45 @@ export function buildImageProxyURL(
   const base = `/v1/images/${kind}/${encodeURIComponent(provider)}/${encodeURIComponent(id)}`;
   if (!rawUrl) return base;
   return `${base}?url=${encodeURIComponent(rawUrl)}`;
+}
+
+export function buildActorImageURL(provider: string, id: string, rawUrl?: string): string {
+  const base = `/v1/images/primary/${encodeURIComponent(provider)}/${encodeURIComponent(id)}`;
+  if (!rawUrl) return base;
+  return `${base}?url=${encodeURIComponent(rawUrl)}&ratio=0`;
+}
+
+export async function getProviders(): Promise<ProvidersPayload> {
+  return request<ProvidersPayload>("/v1/providers");
+}
+
+export async function searchActors(
+  q: string,
+  provider?: string,
+  fallback = true
+): Promise<ActorSearchResult[]> {
+  const params = new URLSearchParams({ q: q.trim(), fallback: String(fallback) });
+  if (provider) {
+    params.set("provider", provider);
+  }
+  try {
+    const res = await request<ActorSearchResult[] | null>(`/v1/actors/search?${params.toString()}`);
+    return Array.isArray(res) ? res : [];
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return [];
+    }
+    throw err;
+  }
+}
+
+export async function getActorInfo(
+  provider: string,
+  id: string,
+  lazy = true
+): Promise<ActorInfo> {
+  const params = new URLSearchParams({ lazy: String(lazy) });
+  return request<ActorInfo>(
+    `/v1/actors/${encodeURIComponent(provider)}/${encodeURIComponent(id)}?${params.toString()}`
+  );
 }

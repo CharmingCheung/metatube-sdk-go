@@ -40,6 +40,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { applyDebugRule, buildImageProxyURL, runFusionDebugStream } from "../api";
+import { MovieActorsSection } from "./MovieActorsSection";
 import type {
   FieldTrace,
   FusionConfig,
@@ -59,6 +60,7 @@ interface PlaygroundTabProps {
   providers: ProviderMeta[];
   initialQuery?: string;
   onConfigChanged: () => Promise<void>;
+  onSearchActor?: (name: string) => void;
   onToast: (kind: "success" | "danger" | "warning", message: string) => void;
 }
 
@@ -173,6 +175,7 @@ export const PlaygroundTab: React.FC<PlaygroundTabProps> = ({
   config,
   initialQuery,
   onConfigChanged,
+  onSearchActor,
   onToast,
 }) => {
   const [query, setQuery] = useState(initialQuery || "");
@@ -1111,27 +1114,12 @@ export const PlaygroundTab: React.FC<PlaygroundTabProps> = ({
                 </div>
 
                 {/* Actors */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-default-500">演员</span>
-                    {fieldTraces?.actors?.winner && (
-                      <Chip size="sm" variant="flat" color="secondary" className="h-5 text-[11px]">
-                        演员 ← {fieldTraces.actors.winner}
-                      </Chip>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {mergedMovie.actors && mergedMovie.actors.length > 0 ? (
-                      mergedMovie.actors.map((a) => (
-                        <Chip key={a} size="sm" color="secondary" variant="flat">
-                          {a}
-                        </Chip>
-                      ))
-                    ) : (
-                      <span className="text-xs text-default-400">无演员信息</span>
-                    )}
-                  </div>
-                </div>
+                <MovieActorsSection
+                  actors={mergedMovie.actors}
+                  winner={fieldTraces?.actors?.winner}
+                  onOpenActorsTab={onSearchActor}
+                  onToast={onToast}
+                />
 
                 {/* Summary */}
                 <div className="space-y-1.5">

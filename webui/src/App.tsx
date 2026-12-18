@@ -26,6 +26,7 @@ import {
   Sliders,
   Sparkles,
   Sun,
+  Users,
 } from "lucide-react";
 import {
   ApiError,
@@ -34,6 +35,7 @@ import {
   getStoredToken,
   setStoredToken,
 } from "./api";
+import { ActorsTab, type ActorSeedQuery } from "./components/ActorsTab";
 import { PlaygroundTab } from "./components/PlaygroundTab";
 import { PolicyTab } from "./components/PolicyTab";
 import { RulesTab } from "./components/RulesTab";
@@ -48,6 +50,7 @@ export default function App() {
   const [dark, setDark] = useState(true);
   const [activeTab, setActiveTab] = useState<string>("playground");
   const [debugSeedQuery, setDebugSeedQuery] = useState<string>("");
+  const [actorSeedQuery, setActorSeedQuery] = useState<ActorSeedQuery | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
   const [tokenInput, setTokenInput] = useState(getStoredToken());
   const [payload, setPayload] = useState<ConfigPayload | null>(null);
@@ -102,6 +105,11 @@ export default function App() {
   const handleJumpToDebug = (q: string) => {
     setDebugSeedQuery(q);
     setActiveTab("playground");
+  };
+
+  const handleJumpToActor = (name: string) => {
+    setActorSeedQuery((prev) => ({ text: name, seq: (prev?.seq || 0) + 1 }));
+    setActiveTab("actors");
   };
 
   return (
@@ -225,8 +233,21 @@ export default function App() {
                 providers={payload.providers}
                 initialQuery={debugSeedQuery}
                 onConfigChanged={loadConfig}
+                onSearchActor={handleJumpToActor}
                 onToast={showToast}
               />
+            </Tab>
+
+            <Tab
+              key="actors"
+              title={
+                <div className="flex items-center gap-1.5">
+                  <Users className="w-4 h-4" />
+                  <span>女优查询</span>
+                </div>
+              }
+            >
+              <ActorsTab initialQuery={actorSeedQuery} onToast={showToast} />
             </Tab>
 
             <Tab

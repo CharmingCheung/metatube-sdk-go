@@ -207,3 +207,36 @@ export interface ProgressEvent {
   image_probe?: ImageProbeResult;
   trace?: FusionTrace;
 }
+
+export interface ProvidersPayload {
+  actor_providers: Record<string, string>;
+  movie_providers: Record<string, string>;
+}
+
+export interface ActorSearchResult {
+  id: string;
+  name: string;
+  provider: string;
+  homepage: string;
+  aliases?: string[];
+  images?: string[];
+}
+
+export interface ActorInfo {
+  id: string;
+  name: string;
+  provider: string;
+  homepage: string;
+  summary?: string;
+  hobby?: string;
+  skill?: string;
+  blood_type?: string;
+  cup_size?: string;
+  measurements?: string;
+  nationality?: string;
+  height?: number;
+  aliases?: string[];
+  images?: string[];
+  birthday?: string;
+  debut_date?: string;
+}
